@@ -24,6 +24,9 @@ public class ParaBoomClient implements ClientModInitializer {
     private static ParaBoomConfig config;
     private static MoneyParser parser;
     private static KeyMapping toggleKey;
+    private static KeyMapping particleKey;
+
+    public static ParaBoomConfig config() { return config; }
 
     @Override
     public void onInitializeClient() {
@@ -35,11 +38,15 @@ public class ParaBoomClient implements ClientModInitializer {
         // Oyuncu sohbeti (sadeceSistemMesajlari=false ise)
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handle(message, false));
 
-        // Ü tusu (Turkce klavye, US klavyede [ ): modu ac/kapat (Ayarlar > Kontroller'den degistirilebilir)
+        // Ü tusu (Turkce klavye, US klavyede [ ): oyunun patlama parcaciklarini gizle/goster
+        particleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.paraboom.particles", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, KeyMapping.Category.MISC));
+        // ParaBoom'u tamamen ac/kapat (varsayilan tus yok, Kontroller'den atanabilir)
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.paraboom.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, KeyMapping.Category.MISC));
+                "key.paraboom.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, KeyMapping.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (particleKey.consumeClick()) toggleParticles(client);
             while (toggleKey.consumeClick()) toggle(client);
             Effects.tick(client);
             Profit.tick();
@@ -129,6 +136,13 @@ public class ParaBoomClient implements ClientModInitializer {
         ));
 
         LOG.info("[ParaBoom] Hazir. Test icin: /paraboom test 100000000");
+    }
+
+    private static void toggleParticles(Minecraft client) {
+        config.patlamaParcaciklariGizli = !config.patlamaParcaciklariGizli;
+        config.save();
+        client.gui.setOverlayMessage(Component.literal(config.patlamaParcaciklariGizli
+                ? "§c§lPatlama parçacıkları: GİZLİ" : "§a§lPatlama parçacıkları: AÇIK"), false);
     }
 
     private static void toggle(Minecraft client) {

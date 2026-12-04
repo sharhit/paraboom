@@ -121,7 +121,12 @@ public final class Effects {
 
     private static void particle(ClientLevel level, ParticleOptions type, double x, double y, double z, double vx, double vy, double vz) {
         // "AlwaysVisible": uzaktaki parcaciklar da cizilsin (atom bombasi icin onemli)
-        level.addAlwaysVisibleParticle(type, x, y, z, vx, vy, vz);
+        ParticleFilter.bypass = true;
+        try {
+            level.addAlwaysVisibleParticle(type, x, y, z, vx, vy, vz);
+        } finally {
+            ParticleFilter.bypass = false;
+        }
     }
 
     private interface Animation {

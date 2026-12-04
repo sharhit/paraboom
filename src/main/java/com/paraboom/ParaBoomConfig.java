@@ -18,7 +18,10 @@ import java.util.List;
  */
 public class ParaBoomConfig {
 
-    /** Ü tusuyla acilip kapanir. false iken mod gorunmez (kazanc yine arka planda sayilir). */
+    /** Ü tusu: oyunun patlama parcaciklarini (end crystal, TNT, creeper) gizler/gosterir */
+    public boolean patlamaParcaciklariGizli = false;
+
+    /** false iken mod gorunmez (kazanc yine arka planda sayilir). Tusu Kontroller'den atanabilir. */
     public boolean modAktif = true;
 
     /** Bu miktar ve ustu: mini efekt ($1 dahil her odeme). Kapatmak icin cok buyuk bir sayi yaz. */

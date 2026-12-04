@@ -7,6 +7,7 @@
   "authors": ["ParaBoom"],
   "license": "MIT",
   "environment": "client",
+  "mixins": ["paraboom.mixins.json"],
   "entrypoints": {
     "client": ["com.paraboom.ParaBoomClient"]
   },
