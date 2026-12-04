@@ -53,6 +53,13 @@ public final class Effects {
         }
     }
 
+    /** Ekrandaki tum efektleri hemen durdurur. */
+    public static void clear() {
+        ACTIVE.clear();
+        shakeTicks = 0;
+        PaymentToasts.clear();
+    }
+
     // ------------------------------------------------------------------ her tick
 
     public static void tick(Minecraft mc) {

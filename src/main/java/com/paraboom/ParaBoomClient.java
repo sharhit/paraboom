@@ -1,5 +1,6 @@
 package com.paraboom;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -8,7 +9,11 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,6 +23,7 @@ public class ParaBoomClient implements ClientModInitializer {
 
     private static ParaBoomConfig config;
     private static MoneyParser parser;
+    private static KeyMapping toggleKey;
 
     @Override
     public void onInitializeClient() {
@@ -29,13 +35,19 @@ public class ParaBoomClient implements ClientModInitializer {
         // Oyuncu sohbeti (sadeceSistemMesajlari=false ise)
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handle(message, false));
 
+        // Ü tusu (Turkce klavye, US klavyede [ ): modu ac/kapat (Ayarlar > Kontroller'den degistirilebilir)
+        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.paraboom.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, KeyMapping.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggleKey.consumeClick()) toggle(client);
             Effects.tick(client);
             Profit.tick();
         });
 
         // Sag ustteki odeme kartlari
         HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
+            if (!config.modAktif) return;
             Profit.render(graphics, config);
             PaymentToasts.render(graphics);
         });
@@ -119,6 +131,14 @@ public class ParaBoomClient implements ClientModInitializer {
         LOG.info("[ParaBoom] Hazir. Test icin: /paraboom test 100000000");
     }
 
+    private static void toggle(Minecraft client) {
+        config.modAktif = !config.modAktif;
+        config.save();
+        if (!config.modAktif) Effects.clear();
+        client.gui.setOverlayMessage(Component.literal(config.modAktif
+                ? "§a§lParaBoom: AÇIK" : "§c§lParaBoom: KAPALI §7(vanilla)"), false);
+    }
+
     private static int hiza(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource src, String h) {
         config.kazancPaneliHiza = h;
         config.kazancPaneliX = 0;
@@ -149,7 +169,7 @@ public class ParaBoomClient implements ClientModInitializer {
             if (pay != null) {
                 LOG.info("[ParaBoom] Para algilandi: {} (gonderen: {})", pay.amount(), pay.sender());
                 Profit.addIncome(pay.amount());
-                Effects.trigger(pay.amount(), pay.sender(), config);
+                if (config.modAktif) Effects.trigger(pay.amount(), pay.sender(), config);
             } else {
                 Profit.handleMessage(text);
             }

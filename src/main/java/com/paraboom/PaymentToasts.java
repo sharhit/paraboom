@@ -44,6 +44,10 @@ public final class PaymentToasts {
         while (ENTRIES.size() > MAX) ENTRIES.remove(ENTRIES.size() - 1);
     }
 
+    public static void clear() {
+        ENTRIES.clear();
+    }
+
     public static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || ENTRIES.isEmpty()) return;
