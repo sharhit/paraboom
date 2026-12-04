@@ -30,6 +30,10 @@ public final class Profit {
 
     private static final class Data {
         String tarih = LocalDate.now().toString();
+        /** Skor tablosundan: gunun ilk gorulen bakiyesi ve son bakiye (-1 = henuz yok) */
+        long baslangic = -1;
+        long son = -1;
+        /** Yedek: mesajlardan sayilan gelir/gider (skor tablosu yoksa) */
         long gelir = 0;
         long gider = 0;
     }
@@ -39,6 +43,8 @@ public final class Profit {
 
     private static final List<Pattern> GELIR = new ArrayList<>();
     private static final List<Pattern> GIDER = new ArrayList<>();
+    private static final List<Pattern> BAKIYE = new ArrayList<>();
+    private static int tickCounter = 0;
 
     private Profit() {}
 
@@ -49,6 +55,8 @@ public final class Profit {
     public static void init(ParaBoomConfig cfg) {
         GELIR.clear();
         GIDER.clear();
+        BAKIYE.clear();
+        for (String r : cfg.bakiyeKaliplari) compile(r, BAKIYE);
         for (String r : cfg.kazancKaliplari) compile(r, GELIR);
         for (String r : cfg.harcamaKaliplari) compile(r, GIDER);
         load();
@@ -97,13 +105,50 @@ public final class Profit {
     }
 
     public static void reset() {
+        long current = data.son;
         data = new Data();
+        data.baslangic = current;
+        data.son = current;
         save();
+    }
+
+    /** Skor tablosu okunabiliyorsa true (o zaman kar = bakiye farki). */
+    public static boolean usingBalance() {
+        return data.baslangic >= 0 && data.son >= 0;
     }
 
     public static long total() {
         checkDay();
+        if (usingBalance()) return data.son - data.baslangic;
         return data.gelir - data.gider;
+    }
+
+    public static long startBalance() { return data.baslangic; }
+    public static long currentBalance() { return data.son; }
+
+    /** Saniyede bir skor tablosundaki parayi okur. */
+    public static void tick() {
+        if (++tickCounter < 20) return;
+        tickCounter = 0;
+        if (Minecraft.getInstance().level == null) return;
+        checkDay();
+        long bal;
+        try {
+            bal = Scoreboard.balance(BAKIYE);
+        } catch (Exception e) {
+            return;
+        }
+        if (bal < 0) return;
+        boolean changed = false;
+        if (data.baslangic < 0) {
+            data.baslangic = bal;
+            changed = true;
+        }
+        if (bal != data.son) {
+            data.son = bal;
+            changed = true;
+        }
+        if (changed) save();
     }
 
     public static long income() { return data.gelir; }

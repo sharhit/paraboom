@@ -28,7 +28,10 @@ public class ParaBoomClient implements ClientModInitializer {
         // Oyuncu sohbeti (sadeceSistemMesajlari=false ise)
         ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> handle(message, false));
 
-        ClientTickEvents.END_CLIENT_TICK.register(Effects::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            Effects.tick(client);
+            Profit.tick();
+        });
 
         // Sag ustteki odeme kartlari
         HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
@@ -60,6 +63,17 @@ public class ParaBoomClient implements ClientModInitializer {
                                             ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Gunluk kazanc sifirlandi."));
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("skor")
+                                .executes(ctx -> {
+                                    var src = ctx.getSource();
+                                    src.sendFeedback(Component.literal("§6[ParaBoom] Skor tablosu satirlari:"));
+                                    for (String line : Scoreboard.lines()) src.sendFeedback(Component.literal("§7- §f" + line));
+                                    src.sendFeedback(Component.literal(Profit.usingBalance()
+                                            ? "§a[ParaBoom] Para bulundu: $" + Profit.compact2(Profit.currentBalance())
+                                                    + " §7(gun basi: $" + Profit.compact2(Profit.startBalance()) + ")"
+                                            : "§c[ParaBoom] Skor tablosunda para satiri bulunamadi."));
+                                    return 1;
+                                }))
                         .then(ClientCommandManager.literal("panel")
                                 .executes(ctx -> {
                                     config.kazancPaneli = !config.kazancPaneli;

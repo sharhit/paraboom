@@ -42,6 +42,17 @@ public class ParaBoomConfig {
     public int kazancPaneliX = 0;
     public int kazancPaneliY = 22;
 
+    /**
+     * Sagdaki skor tablosunda paranin yazdigi satiri bulan kaliplar.
+     * Bulunursa panel = (su anki para - gunun basindaki para). Bu en dogru yontemdir.
+     */
+    public List<String> bakiyeKaliplari = new ArrayList<>(List.of(
+            // "Money: $1.23M" / "Money $1.23M" / "Bakiye: 1.23M"
+            "(?:money|balance|bakiye|para)\\s*[:»>|-]?\\s*\\$?\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)",
+            // "$1.23M" tek basina
+            "^\\$\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)\\s*$"
+    ));
+
     /** Para kazandiran mesajlar (gelen odemeler zaten otomatik sayilir) */
     public List<String> kazancKaliplari = new ArrayList<>(List.of(
             // "You sold 64 Diamonds for $1.2M" / "Your item was sold for $5M"
