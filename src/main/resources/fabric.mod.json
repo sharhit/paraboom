@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "paraboom",
+  "version": "${version}",
+  "name": "ParaBoom",
+  "description": "Sana para gelince miktara gore patlama, dev patlama veya atom bombasi efekti gosterir. Efektler yalnizca senin ekraninda gorunur.",
+  "authors": ["ParaBoom"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.paraboom.ParaBoomClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21"
+  }
+}
