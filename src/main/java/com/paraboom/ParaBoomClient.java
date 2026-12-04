@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,15 +30,44 @@ public class ParaBoomClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(Effects::tick);
 
+        // Sag ustteki odeme kartlari
+        HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
+            Profit.render(graphics, config);
+            PaymentToasts.render(graphics);
+        });
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 ClientCommandManager.literal("paraboom")
                         .then(ClientCommandManager.literal("test")
                                 .then(ClientCommandManager.argument("miktar", LongArgumentType.longArg(1))
                                         .executes(ctx -> {
                                             long amount = LongArgumentType.getLong(ctx, "miktar");
-                                            Effects.trigger(amount, "Test", config);
+                                            var me = net.minecraft.client.Minecraft.getInstance().player;
+                                            Effects.trigger(amount, me != null ? me.getName().getString() : "Test", config);
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("kazanc")
+                                .executes(ctx -> {
+                                    ctx.getSource().sendFeedback(Component.literal(
+                                            "§6[ParaBoom] Bugun: §a+$" + Profit.compact2(Profit.income())
+                                                    + " §7gelir, §c-$" + Profit.compact2(Profit.expense())
+                                                    + " §7gider, §fnet: " + (Profit.total() < 0 ? "§c-$" : "§a+$") + Profit.compact2(Math.abs(Profit.total()))));
+                                    return 1;
+                                })
+                                .then(ClientCommandManager.literal("sifirla")
+                                        .executes(ctx -> {
+                                            Profit.reset();
+                                            ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Gunluk kazanc sifirlandi."));
+                                            return 1;
+                                        })))
+                        .then(ClientCommandManager.literal("panel")
+                                .executes(ctx -> {
+                                    config.kazancPaneli = !config.kazancPaneli;
+                                    config.save();
+                                    ctx.getSource().sendFeedback(Component.literal(config.kazancPaneli
+                                            ? "§a[ParaBoom] Kazanc paneli acildi." : "§e[ParaBoom] Kazanc paneli gizlendi."));
+                                    return 1;
+                                }))
                         .then(ClientCommandManager.literal("reload")
                                 .executes(ctx -> {
                                     reload();
@@ -52,15 +82,20 @@ public class ParaBoomClient implements ClientModInitializer {
     private static void reload() {
         config = ParaBoomConfig.load();
         parser = new MoneyParser(config.kaliplar);
+        Profit.init(config);
     }
 
     private static void handle(Component message, boolean isSystem) {
         if (!isSystem && config.sadeceSistemMesajlari) return;
         try {
-            MoneyParser.Payment pay = parser.parse(message.getString());
+            String text = message.getString();
+            MoneyParser.Payment pay = parser.parse(text);
             if (pay != null) {
                 LOG.info("[ParaBoom] Para algilandi: {} (gonderen: {})", pay.amount(), pay.sender());
+                Profit.addIncome(pay.amount());
                 Effects.trigger(pay.amount(), pay.sender(), config);
+            } else {
+                Profit.handleMessage(text);
             }
         } catch (Exception e) {
             LOG.error("[ParaBoom] Mesaj islenemedi", e);

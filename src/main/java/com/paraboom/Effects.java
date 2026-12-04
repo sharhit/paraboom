@@ -37,6 +37,9 @@ public final class Effects {
         String miktar = NumberFormat.getIntegerInstance(Locale.forLanguageTag("tr-TR")).format(amount);
         String kimden = (sender == null || sender.isBlank()) ? "" : (" — " + sender);
 
+        // Sag ustteki odeme karti (her odeme)
+        if (cfg.bildirimKarti && amount > 0) PaymentToasts.add(sender, amount);
+
         if (amount >= cfg.atomBombasiEsigi) {
             title("§c§l☢ ATOM BOMBASI ☢", "§e" + miktar + kimden);
             ACTIVE.add(new Nuke(pointAhead(mc.player, 45), cfg));
@@ -44,10 +47,8 @@ public final class Effects {
             title("§6§l✸ BOOM! ✸", "§e" + miktar + kimden);
             ACTIVE.add(new BigBoom(pointAhead(mc.player, 10), cfg));
         } else if (amount >= cfg.kucukPatlamaEsigi) {
-            mc.gui.setOverlayMessage(Component.literal("§a+" + miktar + kimden), false);
             ACTIVE.add(new SmallBoom(pointAhead(mc.player, 6), cfg));
         } else if (amount >= cfg.miniEfektEsigi) {
-            mc.gui.setOverlayMessage(Component.literal("§a+$" + miktar + kimden), false);
             ACTIVE.add(new MiniPop(pointAhead(mc.player, 3), cfg));
         }
     }

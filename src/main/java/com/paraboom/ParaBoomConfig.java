@@ -33,6 +33,31 @@ public class ParaBoomConfig {
      */
     public boolean sadeceSistemMesajlari = true;
 
+    /** Sag ustte oyuncu kafasi + "+$10M" karti */
+    public boolean bildirimKarti = true;
+
+    /** Ekranin ustundeki "GUNLUK KAZANC" paneli */
+    public boolean kazancPaneli = true;
+    /** Panelin yeri: X = ortadan kayma (eksi sola, arti saga), Y = ustten uzaklik */
+    public int kazancPaneliX = 0;
+    public int kazancPaneliY = 22;
+
+    /** Para kazandiran mesajlar (gelen odemeler zaten otomatik sayilir) */
+    public List<String> kazancKaliplari = new ArrayList<>(List.of(
+            // "You sold 64 Diamonds for $1.2M" / "Your item was sold for $5M"
+            "\\bsold\\b.*?\\bfor\\s+\\$?\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)"
+    ));
+
+    /** Para harcatan mesajlar */
+    public List<String> harcamaKaliplari = new ArrayList<>(List.of(
+            // DonutSMP: "You paid Ahmet $5k."
+            "^you paid\\s+\\S+\\s+\\$?\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)",
+            // "You bought 64 Bottles o' Enchanting for $ 204K"
+            "\\byou (?:bought|purchased)\\b.*?\\bfor\\s+\\$?\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)",
+            // EssentialsX: "$5,000 has been sent to Ahmet."
+            "\\$?\\s*(?<amount>[\\d.,]*\\d(?:[kmbt](?![a-zçğıöşü]))?)\\s+has been sent to"
+    ));
+
     /** Buyuk patlamalarda ekran sarsintisi */
     public boolean ekranSarsintisi = true;
 
