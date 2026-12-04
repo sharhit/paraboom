@@ -38,7 +38,9 @@ public class ParaBoomConfig {
 
     /** Ekranin ustundeki "GUNLUK KAZANC" paneli */
     public boolean kazancPaneli = true;
-    /** Panelin yeri: X = ortadan kayma (eksi sola, arti saga), Y = ustten uzaklik */
+    /** Panelin hizasi: "sol", "orta" veya "sag" */
+    public String kazancPaneliHiza = "orta";
+    /** Panelin yeri: X = hizadan kayma (eksi sola, arti saga), Y = ustten uzaklik */
     public int kazancPaneliX = 0;
     public int kazancPaneliY = 22;
 

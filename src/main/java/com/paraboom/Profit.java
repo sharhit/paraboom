@@ -45,6 +45,9 @@ public final class Profit {
     private static final List<Pattern> GIDER = new ArrayList<>();
     private static final List<Pattern> BAKIYE = new ArrayList<>();
     private static int tickCounter = 0;
+    /** Son tanınan para mesajinin zamani: skor tablosu gec guncellendigi icin bir sure duzeltme yapilmaz */
+    private static long lastMessageAt = 0;
+    private static final long SETTLE_MS = 6000;
 
     private Profit() {}
 
@@ -132,23 +135,29 @@ public final class Profit {
         tickCounter = 0;
         if (Minecraft.getInstance().level == null) return;
         checkDay();
-        long bal;
+        Scoreboard.Reading r;
         try {
-            bal = Scoreboard.balance(BAKIYE);
+            r = Scoreboard.balance(BAKIYE);
         } catch (Exception e) {
             return;
         }
-        if (bal < 0) return;
-        boolean changed = false;
-        if (data.baslangic < 0) {
-            data.baslangic = bal;
-            changed = true;
+        if (r == null) return;
+
+        if (data.baslangic < 0 || data.son < 0) {
+            // gunun ilk okumasi
+            data.baslangic = r.value();
+            data.son = r.value();
+            save();
+            return;
         }
-        if (bal != data.son) {
-            data.son = bal;
-            changed = true;
+        // Mesajlardan tam hesaplanan para, skor tablosundaki (yuvarlanmis) degerle uyusuyor mu?
+        // Uyusmuyorsa mesaji taninmayan bir islem olmus demektir -> skor tablosuna guven.
+        if (System.currentTimeMillis() - lastMessageAt < SETTLE_MS) return;
+        long tol = r.step();
+        if (data.son < r.value() - tol || data.son > r.value() + tol) {
+            data.son = r.value();
+            save();
         }
-        if (changed) save();
     }
 
     public static long income() { return data.gelir; }
@@ -160,6 +169,15 @@ public final class Profit {
     public static void addIncome(long amount) {
         checkDay();
         data.gelir += amount;
+        if (usingBalance()) data.son += amount;
+        lastMessageAt = System.currentTimeMillis();
+        save();
+    }
+
+    private static void addExpense(long amount) {
+        data.gider += amount;
+        if (usingBalance()) data.son -= amount;
+        lastMessageAt = System.currentTimeMillis();
         save();
     }
 
@@ -170,16 +188,14 @@ public final class Profit {
         for (Pattern p : GIDER) {
             long v = match(p, clean);
             if (v > 0) {
-                data.gider += v;
-                save();
+                addExpense(v);
                 return;
             }
         }
         for (Pattern p : GELIR) {
             long v = match(p, clean);
             if (v > 0) {
-                data.gelir += v;
-                save();
+                addIncome(v);
                 return;
             }
         }
@@ -218,8 +234,16 @@ public final class Profit {
         int pad = 6;
         int w = Math.max(font.width(title), font.width(value)) + pad * 2;
         int h = 26;
-        int x = (g.guiWidth() - w) / 2 + cfg.kazancPaneliX;
+        int gw = g.guiWidth();
+        int gh = g.guiHeight();
+        int x;
+        if ("sol".equals(cfg.kazancPaneliHiza)) x = 4 + cfg.kazancPaneliX;
+        else if ("sag".equals(cfg.kazancPaneliHiza)) x = gw - w - 4 + cfg.kazancPaneliX;
+        else x = (gw - w) / 2 + cfg.kazancPaneliX;
         int y = cfg.kazancPaneliY;
+        // ekrandan tasmasin
+        x = Math.max(0, Math.min(x, gw - w));
+        y = Math.max(0, Math.min(y, gh - h));
 
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, BORDER);
         g.fill(x, y, x + w, y + h, BG);

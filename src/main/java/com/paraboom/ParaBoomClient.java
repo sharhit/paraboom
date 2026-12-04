@@ -1,5 +1,6 @@
 package com.paraboom;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -81,7 +82,32 @@ public class ParaBoomClient implements ClientModInitializer {
                                     ctx.getSource().sendFeedback(Component.literal(config.kazancPaneli
                                             ? "§a[ParaBoom] Kazanc paneli acildi." : "§e[ParaBoom] Kazanc paneli gizlendi."));
                                     return 1;
+                                })
+                                .then(ClientCommandManager.literal("sol").executes(ctx -> hiza(ctx.getSource(), "sol")))
+                                .then(ClientCommandManager.literal("orta").executes(ctx -> hiza(ctx.getSource(), "orta")))
+                                .then(ClientCommandManager.literal("sag").executes(ctx -> hiza(ctx.getSource(), "sag")))
+                                .then(ClientCommandManager.literal("yukari").executes(ctx -> kaydir(ctx.getSource(), 0, -10)))
+                                .then(ClientCommandManager.literal("asagi").executes(ctx -> kaydir(ctx.getSource(), 0, 10)))
+                                .then(ClientCommandManager.literal("solakaydir").executes(ctx -> kaydir(ctx.getSource(), -10, 0)))
+                                .then(ClientCommandManager.literal("sagakaydir").executes(ctx -> kaydir(ctx.getSource(), 10, 0)))
+                                .then(ClientCommandManager.literal("sifirla").executes(ctx -> {
+                                    config.kazancPaneliHiza = "orta";
+                                    config.kazancPaneliX = 0;
+                                    config.kazancPaneliY = 22;
+                                    config.save();
+                                    ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Panel ilk yerine dondu."));
+                                    return 1;
                                 }))
+                                .then(ClientCommandManager.literal("konum")
+                                        .then(ClientCommandManager.argument("x", IntegerArgumentType.integer(-2000, 2000))
+                                                .then(ClientCommandManager.argument("y", IntegerArgumentType.integer(0, 2000))
+                                                        .executes(ctx -> {
+                                                            config.kazancPaneliX = IntegerArgumentType.getInteger(ctx, "x");
+                                                            config.kazancPaneliY = IntegerArgumentType.getInteger(ctx, "y");
+                                                            config.save();
+                                                            ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Panel tasindi."));
+                                                            return 1;
+                                                        })))))
                         .then(ClientCommandManager.literal("reload")
                                 .executes(ctx -> {
                                     reload();
@@ -91,6 +117,22 @@ public class ParaBoomClient implements ClientModInitializer {
         ));
 
         LOG.info("[ParaBoom] Hazir. Test icin: /paraboom test 100000000");
+    }
+
+    private static int hiza(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource src, String h) {
+        config.kazancPaneliHiza = h;
+        config.kazancPaneliX = 0;
+        config.save();
+        src.sendFeedback(Component.literal("§a[ParaBoom] Panel hizasi: " + h));
+        return 1;
+    }
+
+    private static int kaydir(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource src, int dx, int dy) {
+        config.kazancPaneliX += dx;
+        config.kazancPaneliY = Math.max(0, config.kazancPaneliY + dy);
+        config.save();
+        src.sendFeedback(Component.literal("§a[ParaBoom] Panel kaydirildi."));
+        return 1;
     }
 
     private static void reload() {
