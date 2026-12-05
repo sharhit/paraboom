@@ -28,6 +28,9 @@ public class ParaBoomClient implements ClientModInitializer {
 
     public static ParaBoomConfig config() { return config; }
 
+    /** /paraboom lockin: diger oyuncularin isimleri "?" olur */
+    public static boolean lockin = false;
+
     @Override
     public void onInitializeClient() {
         reload();
@@ -83,6 +86,14 @@ public class ParaBoomClient implements ClientModInitializer {
                                             ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Gunluk kazanc sifirlandi."));
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("lockin")
+                                .executes(ctx -> {
+                                    lockin = !lockin;
+                                    ctx.getSource().sendFeedback(Component.literal(lockin
+                                            ? "§c§l[LOCK-IN] §fRakip isimleri gizlendi §7(?)"
+                                            : "§a§l[LOCK-IN] §fİsimler tekrar görünüyor"));
+                                    return 1;
+                                }))
                         .then(ClientCommandManager.literal("skor")
                                 .executes(ctx -> {
                                     var src = ctx.getSource();
