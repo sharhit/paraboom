@@ -30,6 +30,8 @@ public class ParaBoomClient implements ClientModInitializer {
 
     /** /paraboom lockin: diger oyuncularin isimleri "?" olur */
     public static boolean lockin = false;
+    /** Teshis: hangi isim kancalari gercekten calisiyor */
+    public static int hookA, hookB, hookC, hookD, hookE;
 
     @Override
     public void onInitializeClient() {
@@ -92,6 +94,8 @@ public class ParaBoomClient implements ClientModInitializer {
                                     ctx.getSource().sendFeedback(Component.literal(lockin
                                             ? "§c§l[LOCK-IN] §fRakip isimleri gizlendi §7(?)"
                                             : "§a§l[LOCK-IN] §fİsimler tekrar görünüyor"));
+                                    ctx.getSource().sendFeedback(Component.literal("§8kontrol: A=" + hookA + " B=" + hookB
+                                            + " C=" + hookC + " D=" + hookD + " E=" + hookE));
                                     return 1;
                                 }))
                         .then(ClientCommandManager.literal("skor")

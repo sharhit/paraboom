@@ -10,11 +10,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Yedek: isim Entity uzerinden alinirsa da "?" olsun. */
-@Mixin(Entity.class)
+@Mixin(value = Entity.class, priority = 2000)
 public abstract class EntityNameMixin {
 
-    @Inject(method = "getDisplayName", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = {"getDisplayName", "getName"}, at = @At("HEAD"), cancellable = true, require = 0)
     private void paraboom$lockin(CallbackInfoReturnable<Component> cir) {
+        ParaBoomClient.hookC++;
         if (ParaBoomClient.lockin && (Object) this instanceof RemotePlayer) {
             cir.setReturnValue(Component.literal("?"));
         }

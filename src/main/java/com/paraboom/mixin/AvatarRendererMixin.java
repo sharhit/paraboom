@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Lock-in acikken cizilmeden hemen once isim "?" yapilir.
  * (Kendi ismin zaten kafanin ustunde cizilmez.)
  */
-@Mixin(AvatarRenderer.class)
+@Mixin(value = AvatarRenderer.class, priority = 2000)
 public abstract class AvatarRendererMixin {
 
     private static final Component HIDDEN = Component.literal("?");
@@ -25,6 +25,7 @@ public abstract class AvatarRendererMixin {
     @Inject(method = "submitNameTag", at = @At("HEAD"))
     private void paraboom$lockin(AvatarRenderState state, PoseStack pose, SubmitNodeCollector collector,
                                  CameraRenderState camera, CallbackInfo ci) {
+        ParaBoomClient.hookA++;
         if (ParaBoomClient.lockin && state.nameTag != null) {
             state.nameTag = HIDDEN;
         }
