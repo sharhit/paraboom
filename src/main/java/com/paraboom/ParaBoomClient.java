@@ -88,6 +88,14 @@ public class ParaBoomClient implements ClientModInitializer {
                                             ctx.getSource().sendFeedback(Component.literal("§a[ParaBoom] Gunluk kazanc sifirlandi."));
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("ates")
+                                .executes(ctx -> {
+                                    config.dusukAtes = !config.dusukAtes;
+                                    config.save();
+                                    ctx.getSource().sendFeedback(Component.literal(config.dusukAtes
+                                            ? "§a[ParaBoom] Low fire AÇIK" : "§e[ParaBoom] Low fire KAPALI (normal ateş)"));
+                                    return 1;
+                                }))
                         .then(ClientCommandManager.literal("lockin")
                                 .executes(ctx -> {
                                     lockin = !lockin;

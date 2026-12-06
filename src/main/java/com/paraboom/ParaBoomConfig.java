@@ -18,6 +18,9 @@ import java.util.List;
  */
 public class ParaBoomConfig {
 
+    /** Low fire: yanarken ekrandaki ates alcak olur (/paraboom ates ile ac/kapat) */
+    public boolean dusukAtes = true;
+
     /** Ü tusu: oyunun patlama parcaciklarini (end crystal, TNT, creeper) gizler/gosterir */
     public boolean patlamaParcaciklariGizli = false;
 
