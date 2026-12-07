@@ -1,0 +1,9 @@
+{
+  "buttonTransitionSpeed": 0.4,
+  "imageButtonTransitionSpeed": 0.4,
+  "slotTransitionSpeed": 0.4,
+  "slotHighlightBehindItem": true,
+  "slotHighlightColor": 16777215,
+  "slotHighlightOpacity": 0.5,
+  "worldSelectionButtonTransitionSpeed": 0.4
+}

@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "displayMode": "BOTH",
+  "hudX": 581,
+  "hudY": 524,
+  "labelText": "",
+  "textColor": "FFFFFF",
+  "showBackground": false,
+  "textShadow": false,
+  "textStyle": "NONE",
+  "backgroundColor": "80000000",
+  "backgroundCornerRadius": 0
+}

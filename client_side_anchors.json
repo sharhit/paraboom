@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "instantExplosion": true,
+  "removeOutline": true,
+  "introShown": false,
+  "autoUpdate": false,
+  "autoUpdateFirstRunComplete": true,
+  "autoUpdateTouched": true
+}

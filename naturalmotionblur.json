@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "renderF5": true,
+  "refreshRateScaling": true,
+  "depthBlur": true,
+  "motionBlurStrength": 1.3,
+  "blurAlgorithm": "BACKWARDS",
+  "toggleKey": "key.keyboard.p"
+}
